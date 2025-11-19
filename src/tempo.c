@@ -49,6 +49,7 @@ void report_too_many_arguments(const char* subcommand) {
  * Runs the 'describe' subcommand
  */
 void run_describe(int argc, char* argv[]) {
+  (void)argv;  
   if (argc > 2) {
     report_too_many_arguments("describe");
   }
@@ -62,6 +63,7 @@ void run_describe(int argc, char* argv[]) {
  * Runs the 'show' subcommand
  */
 void run_show(int argc, char* argv[]) {
+  (void)argv;  
   if (argc > 2) {
     report_too_many_arguments("show");
   }
