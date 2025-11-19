@@ -36,9 +36,22 @@ A timeseries is a text stream that must satisfy the following syntax:\n\
 // --------------
 
 /**
+ * Reports that too many arguments have been provided to a subcommand
+ *
+ * @param subcommand  The subcommand that received too many arguments
+ */
+void report_too_many_arguments(const char* subcommand) {
+  fprintf(stderr, "error: too many arguments to '%s' subcommand\n", subcommand);
+  exit(1);
+}
+
+/**
  * Runs the 'describe' subcommand
  */
-void run_describe(void) {
+void run_describe(int argc, char* argv[]) {
+  if (argc > 2) {
+    report_too_many_arguments("describe");
+  }
   struct Timeseries timeseries;
   timeseries_initialize_from_stdin(&timeseries);
   timeseries_print_stats(&timeseries);
@@ -48,7 +61,10 @@ void run_describe(void) {
 /**
  * Runs the 'show' subcommand
  */
-void run_show(void) {
+void run_show(int argc, char* argv[]) {
+  if (argc > 2) {
+    report_too_many_arguments("show");
+  }
   struct Timeseries timeseries;
   timeseries_initialize_from_stdin(&timeseries);
   timeseries_print_observations(&timeseries);
@@ -75,15 +91,20 @@ void report_unrecognized_subcommand(const char* subcommand) {
  * @param argv  The arguments
  * @return      0 if usage is normal, 1 otherwise
  */
+
 int main(int argc, char *argv[]) {
   if (argc >= 2) {
     const char* subcommand = argv[1];
     if (strcmp(subcommand, "describe") == 0)
-      run_describe();
-    else if (strcmp(subcommand, "help") == 0)
+      run_describe(argc, argv);
+    else if (strcmp(subcommand, "help") == 0) {
+      if (argc > 2) {
+        report_too_many_arguments("help");
+      }
       printf(HELP);
+    }
     else if (strcmp(subcommand, "show") == 0)
-      run_show();
+      run_show(argc, argv);
     else
       report_unrecognized_subcommand(subcommand);
     return 0;
