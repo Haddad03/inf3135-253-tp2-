@@ -11,11 +11,55 @@
 // Constants
 // ---------
 
+// Initial capacity for dynamic arrays
+#define INITIAL_CAPACITY 10
+
 // The maximum length of a read line
 #define LINE_MAX_LENGTH 100
 
 // Help functions
 // --------------
+
+/**
+ * Allocates memory for a timeseries with a given capacity
+ *
+ * If allocation fails, prints an error message and exits with code 3.
+ *
+ * @param timeseries  The timeseries to allocate
+ * @param capacity    The initial capacity
+ */
+void timeseries_allocate(struct Timeseries* timeseries, unsigned int capacity) {
+  timeseries->capacity = capacity;
+  timeseries->offsets = malloc(capacity * sizeof(int));
+  timeseries->values = malloc(capacity * sizeof(int));
+  
+  if (timeseries->offsets == NULL || timeseries->values == NULL) {
+    fprintf(stderr, "error: out of memory (timeseries)\n");
+    exit(3);
+  }
+}
+
+/**
+ * Grows the capacity of a timeseries by doubling it
+ *
+ * If reallocation fails, prints an error message and exits with code 3.
+ *
+ * @param timeseries  The timeseries to grow
+ */
+void timeseries_grow(struct Timeseries* timeseries) {
+  unsigned int new_capacity = timeseries->capacity * 2;
+  int* new_offsets = realloc(timeseries->offsets, new_capacity * sizeof(int));
+  int* new_values = realloc(timeseries->values, new_capacity * sizeof(int));
+  
+  if (new_offsets == NULL || new_values == NULL) {
+    fprintf(stderr, "error: out of memory (timeseries)\n");
+    exit(3);
+  }
+  
+  timeseries->offsets = new_offsets;
+  timeseries->values = new_values;
+  timeseries->capacity = new_capacity;
+}
 
 /**
  * Set the start datetime of the timeseries from stdin
@@ -72,6 +116,10 @@ void timeseries_add_observation(struct Timeseries* timeseries,
                                 int value) {
   int idx = timeseries_offset_index(timeseries, offset);
   size_t i;
+    // Grow if necessary
+  if (timeseries->size >= timeseries->capacity) {
+    timeseries_grow(timeseries);
+  }
   if (idx == -1) {
     i = timeseries->size;
     while (i > 0 && offset < timeseries->offsets[i - 1]) {
@@ -130,12 +178,15 @@ void timeseries_set_last_datetime(struct Timeseries* timeseries) {
 
 void timeseries_initialize_from_stdin(struct Timeseries* timeseries) {
   timeseries->size = 0;
+  timeseries_allocate(timeseries, INITIAL_CAPACITY);
   timeseries_set_start_datetime_from_stdin(timeseries);
   timeseries_set_observations_from_stdin(timeseries);
   timeseries_set_last_datetime(timeseries);
 }
 
 void timeseries_delete(struct Timeseries* timeseries) {
+  free(timeseries->offsets);
+  free(timeseries->values);
   datetime_delete(&timeseries->start_datetime);
   datetime_delete(&timeseries->last_datetime);
 }
