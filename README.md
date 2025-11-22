@@ -126,7 +126,8 @@ moment, trois sous-commandes sont supportées:
 
 1. `tempo describe`
 2. `tempo help`
-3. `tempo show`
+3. `tempo interpolate`
+4. `tempo show`
 
 Elles sont détaillées dans les sous-sections qui suivent.
 
@@ -187,6 +188,30 @@ $ bin/tempo show < examples/6.ts
 Ainsi, la commande affiche les 6 observations contenues dans la série
 temporelle, en ordre chronologique, en utilisant l'espace comme séparateur.
 Chaque observation est donnée par une paire d'horodate et de valeur entière.
+
+## La sous-commande `interpolate`
+
+La sous-commande `interpolate` affiche les observations interpolées linéairement
+avec un pas de temps de 1 seconde par défaut.
+
+Par exemple, avec le fichier [`examples/3_10s.ts`](examples/3_10s.ts) :
+```
+$ bin/tempo interpolate < examples/3_10s.ts
+2025-09-01T09:00:00 10
+2025-09-01T09:00:01 12
+2025-09-01T09:00:02 14
+2025-09-01T09:00:03 16
+2025-09-01T09:00:04 18
+2025-09-01T09:00:05 20
+2025-09-01T09:00:06 19
+2025-09-01T09:00:07 18
+2025-09-01T09:00:08 17
+2025-09-01T09:00:09 16
+2025-09-01T09:00:10 15
+```
+
+L'interpolation est linéaire entre chaque paire d'observations consécutives.
+Les valeurs interpolées sont tronquées à leur partie entière.
 
 ## La sous-commande `describe`
 
