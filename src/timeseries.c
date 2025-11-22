@@ -188,3 +188,51 @@ void timeseries_print_observations(const struct Timeseries* timeseries) {
     datetime_delete(&datetime);
   }
 }
+
+void timeseries_print_interpolated(const struct Timeseries* timeseries,
+                                   unsigned int step) {
+  if (timeseries->size == 0) {
+    return;
+  }
+  
+  // Special case: only one observation
+  if (timeseries->size == 1) {
+    struct Datetime datetime = datetime_copy(&timeseries->start_datetime);
+    datetime_add_seconds(&datetime, timeseries->offsets[0]);
+    printf("%s %d\n", datetime_to_rfc3339_string(&datetime),
+                      timeseries->values[0]);
+    datetime_delete(&datetime);
+    return;
+  }
+  
+  // Interpolate between consecutive observations
+  for (size_t i = 0; i < timeseries->size - 1; ++i) {
+    int offset_start = timeseries->offsets[i];
+    int offset_end = timeseries->offsets[i + 1];
+    int value_start = timeseries->values[i];
+    int value_end = timeseries->values[i + 1];
+    
+    // Iterate through offsets with the given step
+    for (int offset = offset_start; offset < offset_end; offset += (int)step) {
+      // Linear interpolation
+      double ratio = (double)(offset - offset_start) / 
+                     (double)(offset_end - offset_start);
+      int interpolated_value = value_start + 
+                              (int)(ratio * (double)(value_end - value_start));
+      
+      struct Datetime datetime = datetime_copy(&timeseries->start_datetime);
+      datetime_add_seconds(&datetime, offset);
+      printf("%s %d\n", datetime_to_rfc3339_string(&datetime),
+                        interpolated_value);
+      datetime_delete(&datetime);
+    }
+  }
+  
+  // Print the last observation
+  size_t last_idx = timeseries->size - 1;
+  struct Datetime last_datetime = datetime_copy(&timeseries->start_datetime);
+  datetime_add_seconds(&last_datetime, timeseries->offsets[last_idx]);
+  printf("%s %d\n", datetime_to_rfc3339_string(&last_datetime),
+                    timeseries->values[last_idx]);
+  datetime_delete(&last_datetime);
+}

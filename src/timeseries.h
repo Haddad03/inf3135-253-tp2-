@@ -95,4 +95,15 @@ void timeseries_print_stats(const struct Timeseries* timeseries);
  */
 void timeseries_print_observations(const struct Timeseries* timeseries);
 
+/**
+ * Prints the interpolated observations of a timeseries to stdout
+ *
+ * Interpolates linearly between observations with a given step in seconds.
+ * The interpolated values are truncated to integers.
+ *
+ * @param timeseries  The timeseries to print
+ * @param step        The step in seconds between interpolated values
+ */
+void timeseries_print_interpolated(const struct Timeseries* timeseries,
+                                   unsigned int step);
 #endif
