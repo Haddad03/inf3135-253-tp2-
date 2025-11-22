@@ -13,6 +13,7 @@ Displays information about a timeseries.\n\
 SUBCOMMAND is mandatory and must take one of the following values:\n\
   describe: describes the timeseries\n\
   help: shows this message\n\
+  interpolate: interpolates values with 1 second step\n\
   show: list the observations of the timeseries\n\
 \n\
 A timeseries is a text stream that must satisfy the following syntax:\n\
@@ -36,9 +37,26 @@ A timeseries is a text stream that must satisfy the following syntax:\n\
 // --------------
 
 /**
- * Runs the 'describe' subcommand
+ * Reports that too many arguments have been provided to a subcommand
+ *
+ * @param subcommand  The subcommand that received too many arguments
  */
-void run_describe(void) {
+void report_too_many_arguments(const char* subcommand) {
+  fprintf(stderr, "error: too many arguments to '%s' subcommand\n", subcommand);
+  exit(1);
+}
+
+/**
+ * Runs the 'describe' subcommand
+ *
+ * @param argc  The number of arguments
+ * @param argv  The arguments
+ */
+void run_describe(int argc, char* argv[]) {
+  (void)argv;
+  if (argc > 2) {
+    report_too_many_arguments("describe");
+  }
   struct Timeseries timeseries;
   timeseries_initialize_from_stdin(&timeseries);
   timeseries_print_stats(&timeseries);
@@ -47,11 +65,35 @@ void run_describe(void) {
 
 /**
  * Runs the 'show' subcommand
+ *
+ * @param argc  The number of arguments
+ * @param argv  The arguments
  */
-void run_show(void) {
+void run_show(int argc, char* argv[]) {
+  (void)argv;
+  if (argc > 2) {
+    report_too_many_arguments("show");
+  }
   struct Timeseries timeseries;
   timeseries_initialize_from_stdin(&timeseries);
   timeseries_print_observations(&timeseries);
+  timeseries_delete(&timeseries);
+}
+
+/**
+ * Runs the 'interpolate' subcommand
+ *
+ * @param argc  The number of arguments
+ * @param argv  The arguments
+ */
+void run_interpolate(int argc, char* argv[]) {
+  (void)argv;
+  if (argc > 2) {
+    report_too_many_arguments("interpolate");
+  }
+  struct Timeseries timeseries;
+  timeseries_initialize_from_stdin(&timeseries);
+  timeseries_print_interpolated(&timeseries, 1);  // Step of 1 second
   timeseries_delete(&timeseries);
 }
 
@@ -79,11 +121,17 @@ int main(int argc, char *argv[]) {
   if (argc >= 2) {
     const char* subcommand = argv[1];
     if (strcmp(subcommand, "describe") == 0)
-      run_describe();
-    else if (strcmp(subcommand, "help") == 0)
+      run_describe(argc, argv);
+    else if (strcmp(subcommand, "help") == 0) {
+      if (argc > 2) {
+        report_too_many_arguments("help");
+      }
       printf(HELP);
+    }
+    else if (strcmp(subcommand, "interpolate") == 0)
+      run_interpolate(argc, argv);
     else if (strcmp(subcommand, "show") == 0)
-      run_show();
+      run_show(argc, argv);
     else
       report_unrecognized_subcommand(subcommand);
     return 0;
