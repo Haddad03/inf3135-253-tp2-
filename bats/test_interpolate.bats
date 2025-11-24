@@ -30,8 +30,64 @@ EOF
   assert_success
 }
 
-@test "tempo interpolate with extra arguments fails" {
+@test "tempo interpolate with unknown option fails" {
   run bin/tempo interpolate extra < examples/3_10s.ts
   assert_failure
-  assert_output --partial "too many arguments to 'interpolate' subcommand"
+  assert_output --partial "unknown option 'extra'"
+}
+
+# Tests for -s option
+
+@test "tempo interpolate with -s 2s works" {
+  run bin/tempo interpolate -s 2s < examples/3_10s.ts
+  assert_success
+  assert_line --index 0 "2025-09-01T09:00:00 10"
+  assert_line --index 1 "2025-09-01T09:00:02 14"
+  assert_line --index 2 "2025-09-01T09:00:04 18"
+  # La dernière ligne devrait être 2025-09-01T09:00:10 15
+  run bash -c "bin/tempo interpolate -s 2s < examples/3_10s.ts | tail -1"
+  assert_output "2025-09-01T09:00:10 15"
+}
+
+@test "tempo interpolate with --step works" {
+  run bin/tempo interpolate --step 2s < examples/3_10s.ts
+  assert_success
+  assert_line --index 0 "2025-09-01T09:00:00 10"
+}
+
+@test "tempo interpolate with -s 5s works" {
+  run bin/tempo interpolate -s 5s < examples/3_10s.ts
+  assert_success
+  assert_line --index 0 "2025-09-01T09:00:00 10"
+  assert_line --index 1 "2025-09-01T09:00:05 20"
+  assert_line --index 2 "2025-09-01T09:00:10 15"
+}
+
+@test "tempo interpolate with -s without argument fails" {
+  run bin/tempo interpolate -s < examples/3_10s.ts
+  assert_failure
+  assert_output --partial "option -s requires an argument"
+}
+
+@test "tempo interpolate with invalid step format fails" {
+  run bin/tempo interpolate -s invalid < examples/3_10s.ts
+  assert_failure
+  assert_output --partial "invalid step format"
+}
+
+@test "tempo interpolate with invalid step unit fails" {
+  run bin/tempo interpolate -s 5x < examples/3_10s.ts
+  assert_failure
+  assert_output --partial "invalid step unit"
+}
+
+@test "tempo interpolate with negative step fails" {
+  run bin/tempo interpolate -s -5s < examples/3_10s.ts
+  assert_failure
+}
+
+@test "tempo interpolate with unknown option fails" {
+  run bin/tempo interpolate --unknown < examples/3_10s.ts
+  assert_failure
+  assert_output --partial "unknown option"
 }
