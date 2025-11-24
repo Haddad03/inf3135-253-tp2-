@@ -192,22 +192,41 @@ Chaque observation est donnée par une paire d'horodate et de valeur entière.
 ## La sous-commande `interpolate`
 
 La sous-commande `interpolate` affiche les observations interpolées linéairement
-avec un pas de temps de 1 seconde par défaut.
+avec un pas de temps configurable.
 
-Par exemple, avec le fichier [`examples/3_10s.ts`](examples/3_10s.ts) :
+### Utilisation
+```
+tempo interpolate [-s|--step N[smh]]
+```
+
+Options :
+- `-s, --step N[smh]` : Spécifie le pas de temps pour l'interpolation
+  - `N` est un entier strictement positif
+  - `s` = secondes, `m` = minutes, `h` = heures
+  - Par défaut : `1s`
+
+### Exemples
+
+Avec un pas de 1 seconde (par défaut) :
 ```
 $ bin/tempo interpolate < examples/3_10s.ts
 2025-09-01T09:00:00 10
 2025-09-01T09:00:01 12
+...
+```
+
+Avec un pas de 2 secondes :
+```
+$ bin/tempo interpolate -s 2s < examples/3_10s.ts
+2025-09-01T09:00:00 10
 2025-09-01T09:00:02 14
-2025-09-01T09:00:03 16
 2025-09-01T09:00:04 18
-2025-09-01T09:00:05 20
-2025-09-01T09:00:06 19
-2025-09-01T09:00:07 18
-2025-09-01T09:00:08 17
-2025-09-01T09:00:09 16
-2025-09-01T09:00:10 15
+...
+```
+
+Avec un pas de 5 minutes :
+```
+$ bin/tempo interpolate --step 5m < examples/serie.ts
 ```
 
 L'interpolation est linéaire entre chaque paire d'observations consécutives.
