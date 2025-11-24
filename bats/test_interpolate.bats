@@ -30,7 +30,7 @@ EOF
   assert_success
 }
 
-@test "tempo interpolate with unknown option fails" {
+@test "tempo interpolate with extra argument fails" {
   run bin/tempo interpolate extra < examples/3_10s.ts
   assert_failure
   assert_output --partial "unknown option 'extra'"
